@@ -10,7 +10,7 @@ pub fn target(value: str) -> Target? {
     if code == 63 && mark == raw.len() { mark = index }
   }
   if mark == raw.len() { return Target(value, "") }
-  Target(value.slice(0, mark), value.slice(mark + 1, raw.len() - mark - 1))
+  Target(value[0..mark], value[mark + 1..raw.len()])
 }
 
 fn hex(code: int) -> int {
@@ -31,12 +31,12 @@ pub fn decode(raw: bytes) -> bytes? {
     let high = hex(raw.at(index + 1))
     let low = hex(raw.at(index + 2))
     if high < 0 || low < 0 { return null }
-    data = data + raw.slice(start, index - start) + b"\x00".set(0, high * 16 + low)
+    data = data + raw[start..index] + b"\x00".set(0, high * 16 + low)
     index += 3
     start = index
   }
   if start == 0 { return raw }
-  data + raw.slice(start, raw.len() - start)
+  data + raw[start..]
 }
 
 pub enum Parameter { Missing, Invalid, Duplicate, Found(bytes) }
@@ -50,7 +50,7 @@ pub fn parameter(query: str, name: str) -> Parameter {
   while offset < raw.len() {
     var end = offset
     while end < raw.len() && raw.at(end) != 38 && raw.at(end) != 61 { end += 1 }
-    let field = decode(raw.slice(offset, end - offset)) else { return Parameter::Invalid }
+    let field = decode(raw[offset..end]) else { return Parameter::Invalid }
     if end < raw.len() && raw.at(end) == 61 { end += 1 }
     offset = end
     while end < raw.len() && raw.at(end) != 38 { end += 1 }
@@ -61,7 +61,7 @@ pub fn parameter(query: str, name: str) -> Parameter {
       }
       if equal {
         if found != null { return Parameter::Duplicate }
-        let value = decode(raw.slice(offset, end - offset)) else { return Parameter::Invalid }
+        let value = decode(raw[offset..end]) else { return Parameter::Invalid }
         found = value
       }
     }
