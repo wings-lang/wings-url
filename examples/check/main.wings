@@ -1,7 +1,7 @@
 import "@url" { target, parameter, Parameter }
 
 actor Main {
-  on check -> bool {
+  pub on check -> bool {
     let parsed = target("/search?q=a%26b&id=7") else { return false }
     if parsed.path != "/search" { return false }
     match parameter("q=1&%71=2", "q") { Parameter::Duplicate => {}, _ => { return false } }
